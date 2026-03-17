@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velth — Your Daily Money Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0A0A0A;--ink2:#454540;--ink3:#8A8A82;--ink4:#C5C5BC;
+  --bg:#FFFFFF;--s1:#F7F6F2;--s2:#EEEDE7;--s3:#E4E3DC;
+  --green:#22C55E;--gbg:#F0FDF5;--gmid:#15803D;--gdim:rgba(34,197,94,.12);
+  --red:#EF4444;--rbg:#FFF1F1;--rdim:rgba(239,68,68,.1);
+  --amber:#F59E0B;--abg:#FFFBEB;
+  --blue:#3B82F6;--bbg:#EFF6FF;
+  --border:rgba(0,0,0,.07);--border2:rgba(0,0,0,.13);
+  --r:18px;--rsm:12px;--rlg:26px;
+  --nav:64px;--tab:72px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Geist',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+.serif{font-family:'Instrument Serif',serif}
+.mono{font-family:'Geist Mono',monospace}
+
+/* ── ANIMATIONS ── */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim-up{animation:up .45s ease both}
+.anim-pop{animation:pop .4s ease both}
+.delay1{animation-delay:.08s}.delay2{animation-delay:.16s}.delay3{animation-delay:.24s}.delay4{animation-delay:.32s}
+
+/* ── GLOBAL NAV ── */
+.gnav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:400;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 32px;
+}
+.logo{font-family:'Instrument Serif',serif;font-size:22px;color:var(--ink);cursor:pointer;user-select:none;letter-spacing:-.3px}
+.logo em{font-style:italic;color:var(--green)}
+.gnav-links{display:flex;gap:28px}
+.gnav-links a{font-size:14px;color:var(--ink2);text-decoration:none;cursor:pointer;transition:color .18s}
+.gnav-links a:hover{color:var(--ink)}
+.gcta{background:var(--ink);color:#fff;border:none;padding:10px 22px;border-radius:50px;font-family:'Geist',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+.gcta:hover{background:#1c1c1c;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+
+/* ═══════════════════════════════════
+   LANDING
+═══════════════════════════════════ */
+#landing{padding-top:var(--nav);background:var(--bg)}
+.hero{
+  min-height:calc(100vh - var(--nav));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:72px 24px 80px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.07) 0%,transparent 60%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--gbg);border:1px solid rgba(34,197,94,.2);color:var(--gmid);padding:7px 16px;border-radius:50px;font-size:12px;font-weight:500;margin-bottom:32px;animation:up .5s ease both}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);display:block;animation:pulse 2s infinite}
+.hero h1{font-family:'Instrument Serif',serif;font-size:clamp(50px,8vw,92px);font-weight:400;line-height:1.02;letter-spacing:-3.5px;margin-bottom:22px;max-width:860px;animation:up .5s .08s ease both}
+.hero h1 em{font-style:italic;color:var(--green)}
+.hero h1 .dim{color:var(--ink3)}
+.hero-sub{font-size:18px;color:var(--ink2);font-weight:300;line-height:1.7;max-width:440px;margin-bottom:40px;animation:up .5s .16s ease both}
+.hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:64px;animation:up .5s .24s ease both}
+.btn1{background:var(--ink);color:#fff;border:none;padding:17px 38px;border-radius:50px;font-family:'Geist',sans-serif;font-size:16px;font-weight:500;cursor:pointer;transition:all .22s;letter-spacing:-.2px}
+.btn1:hover{background:#181818;transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.btn2{background:transparent;color:var(--ink2);border:1.5px solid var(--border2);padding:17px 38px;border-radius:50px;font-family:'Geist',sans-serif;font-size:16px;font-weight:400;cursor:pointer;transition:all .22s}
+.btn2:hover{border-color:var(--ink2);color:var(--ink)}
+
+/* Landing phone mockup */
+.phone-wrap{animation:up .55s .3s ease both}
+.phone{
+  width:100%;max-width:340px;margin:0 auto;
+  background:var(--ink);border-radius:36px;padding:24px 20px;
+  box-shadow:0 48px 96px rgba(0,0,0,.24),0 16px 32px rgba(0,0,0,.12);
+  position:relative;overflow:hidden;
+}
+.phone::before{content:'';position:absolute;top:-100px;right:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.1),transparent 65%);pointer-events:none}
+.phone-notch{width:80px;height:6px;background:rgba(255,255,255,.15);border-radius:50px;margin:0 auto 20px}
+.ph-snapshot{background:rgba(255,255,255,.07);border-radius:18px;padding:18px;margin-bottom:10px}
+.ph-snap-title{font-size:10px;letter-spacing:1px;color:rgba(255,255,255,.4);margin-bottom:12px}
+.ph-snap-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ph-snap-label{font-size:12px;color:rgba(255,255,255,.5)}
+.ph-snap-val{font-family:'Geist Mono',monospace;font-size:13px;font-weight:500;color:rgba(255,255,255,.9)}
+.ph-snap-val.pos{color:#4ADE80}.ph-snap-val.neg{color:#F87171}
+.ph-score-row{display:flex;align-items:center;gap:12px;background:rgba(34,197,94,.1);border-radius:12px;padding:12px;margin-top:8px}
+.ph-score-big{font-family:'Geist Mono',monospace;font-size:28px;font-weight:500;color:#4ADE80;letter-spacing:-1px}
+.ph-score-label{font-size:11px;color:rgba(255,255,255,.5)}
+.ph-streak{display:flex;align-items:center;gap:8px;background:rgba(245,158,11,.08);border-radius:10px;padding:10px 14px;margin-top:10px}
+.ph-streak-fire{font-size:18px}
+.ph-streak-text{font-size:12px;color:rgba(252,211,77,.8)}
+.ph-safe{background:rgba(59,130,246,.1);border-radius:12px;padding:14px;margin-top:10px;text-align:center}
+.ph-safe-label{font-size:10px;letter-spacing:.8px;color:rgba(59,130,246,.6);margin-bottom:4px}
+.ph-safe-amt{font-family:'Geist Mono',monospace;font-size:30px;font-weight:500;color:#93C5FD;letter-spacing:-1.5px}
+.social-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;animation:up .5s .42s ease both}
+.avstack{display:flex}
+.av{width:28px;height:28px;border-radius:50%;border:2.5px solid white;margin-left:-7px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.av:first-child{margin-left:0}
+.social-txt{font-size:13px;color:var(--ink3);margin-left:4px}
+
+/* Features */
+.lsec{padding:100px 24px;max-width:1040px;margin:0 auto}
+.ltag{font-size:11px;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink3);margin-bottom:14px}
+.lh{font-family:'Instrument Serif',serif;font-size:clamp(36px,5vw,58px);font-weight:400;letter-spacing:-2px;line-height:1.1;margin-bottom:14px}
+.lh em{font-style:italic;color:var(--green)}
+.lsub{font-size:16px;color:var(--ink2);font-weight:300;line-height:1.7;max-width:440px;margin-bottom:52px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.fcard{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:28px;transition:transform .22s,box-shadow .22s}
+.fcard:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.09)}
+.fnum{font-family:'Geist Mono',monospace;font-size:11px;color:var(--ink4);margin-bottom:18px}
+.fico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px}
+.fcard h3{font-family:'Instrument Serif',serif;font-size:21px;font-weight:400;letter-spacing:-.3px;margin-bottom:8px}
+.fcard p{font-size:14px;color:var(--ink2);line-height:1.65;font-weight:300}
+
+/* Stats */
+.statsbar{background:var(--ink);border-radius:26px;max-width:880px;margin:0 auto 100px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:56px 40px}
+.sblk{padding:0 20px}
+.sblk:not(:last-child){border-right:1px solid rgba(255,255,255,.1)}
+.sbig{font-family:'Instrument Serif',serif;font-size:54px;font-weight:400;color:#fff;letter-spacing:-2.5px;line-height:1;margin-bottom:8px}
+.sbig em{font-style:italic;color:var(--green)}
+.slabel{font-size:14px;color:rgba(255,255,255,.4);font-weight:300}
+
+/* Trust */
+.trustsec{background:var(--s1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:72px 24px}
+.trustin{max-width:760px;margin:0 auto;text-align:center}
+.trustin p{font-size:14px;color:var(--ink3);margin-bottom:28px}
+.tbadges{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.tbadge{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);padding:10px 18px;border-radius:50px;font-size:13px;color:var(--ink2)}
+.tbadge::before{content:'✓';color:var(--green);font-weight:700;font-size:11px}
+
+/* Final CTA */
+.fcta{padding:120px 24px;text-align:center}
+.fcta h2{font-family:'Instrument Serif',serif;font-size:clamp(40px,6vw,72px);font-weight:400;letter-spacing:-2.5px;line-height:1.05;margin-bottom:18px}
+.fcta h2 em{font-style:italic;color:var(--green)}
+.fcta p{color:var(--ink2);font-size:16px;font-weight:300;margin-bottom:36px}
+footer{border-top:1px solid var(--border);padding:28px 32px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink3)}
+
+/* ═══════════════════════════════════
+   ONBOARDING
+═══════════════════════════════════ */
+#onboarding{padding-top:var(--nav);background:var(--bg)}
+.ob-wrap{max-width:480px;margin:0 auto;padding:60px 24px 40px}
+.ob-dots{display:flex;gap:6px;margin-bottom:48px}
+.ob-dot{height:3px;flex:1;border-radius:50px;background:var(--s2);transition:background .3s}
+.ob-dot.done{background:var(--green)}
+.ob-dot.on{background:var(--ink)}
+.ob-step{display:none;animation:up .35s ease both}
+.ob-step.active{display:block}
+.ob-icon{font-size:36px;margin-bottom:16px}
+.ob-h{font-family:'Instrument Serif',serif;font-size:34px;font-weight:400;letter-spacing:-1.2px;line-height:1.15;margin-bottom:8px}
+.ob-h em{font-style:italic;color:var(--green)}
+.ob-sub{font-size:15px;color:var(--ink2);font-weight:300;margin-bottom:32px}
+.ob-lbl{font-size:13px;color:var(--ink2);margin-bottom:8px;font-weight:500}
+.ob-inp{width:100%;padding:16px 18px;border:1.5px solid var(--border2);border-radius:var(--rsm);font-family:'Geist',sans-serif;font-size:16px;color:var(--ink);background:var(--bg);outline:none;transition:border-color .2s;margin-bottom:28px}
+.ob-inp:focus{border-color:var(--ink)}
+.ob-pfx{position:relative}
+.ob-pfx::before{content:'₹';position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--ink2);pointer-events:none}
+.ob-pfx .ob-inp{padding-left:32px}
+.ob-chips{display:flex;flex-direction:column;gap:10px;margin-bottom:32px}
+.ob-chip{padding:15px 20px;border:1.5px solid var(--border2);border-radius:var(--rsm);cursor:pointer;transition:all .18s;font-size:15px;display:flex;align-items:center;gap:12px}
+.ob-chip:hover{border-color:var(--ink2)}
+.ob-chip.sel{border-color:var(--ink);background:var(--ink);color:#fff}
+.ob-chipico{font-size:20px}
+.ob-btn{width:100%;padding:17px;background:var(--ink);color:#fff;border:none;border-radius:var(--rsm);font-family:'Geist',sans-serif;font-size:16px;font-weight:500;cursor:pointer;transition:all .2s}
+.ob-btn:hover{background:#1a1a1a}
+.ob-back{text-align:center;margin-top:14px;font-size:13px;color:var(--ink3);cursor:pointer}
+.ob-back:hover{color:var(--ink2)}
+
+/* ═══════════════════════════════════
+   APP SHELL
+═══════════════════════════════════ */
+#app{display:none;min-height:100vh}
+#app.active{display:block}
+.ashell{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+
+/* App bar */
+.abar{
+  position:fixed;top:var(--nav);left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;z-index:200;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:14px 22px 12px;
+}
+.abar-in{display:flex;justify-content:space-between;align-items:center}
+.abar-left{}
+.abar-greet{font-size:11px;color:var(--ink3);margin-bottom:2px}
+.abar-name{font-family:'Instrument Serif',serif;font-size:21px;font-weight:400;font-style:italic;letter-spacing:-.4px}
+.abar-right{display:flex;align-items:center;gap:10px}
+.streak-pill{display:flex;align-items:center;gap:5px;background:var(--abg);border:1px solid rgba(245,158,11,.2);border-radius:50px;padding:5px 11px;font-size:12px;font-weight:500;color:#92400E}
+.streak-fire{font-size:14px}
+.av-circle{width:34px;height:34px;border-radius:50%;background:var(--gbg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--gmid);border:1.5px solid rgba(34,197,94,.2)}
+
+/* Tab bar */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;z-index:200;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;
+  padding:10px 0 20px;
+}
+.tbtn{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:0 14px;font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ink3);transition:color .18s;user-select:none}
+.tbtn.active{color:var(--ink)}
+.tibtn{font-size:20px;line-height:1}
+
+/* Scroll content */
+.ascroll{padding:calc(var(--nav) + 72px + 6px) 16px calc(var(--tab) + 10px)}
+
+/* ── CARDS ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:11px}
+.cardh{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.cardhttl{font-size:13px;font-weight:500;letter-spacing:-.2px}
+.cardlink{font-size:11px;color:var(--ink3);cursor:pointer;transition:color .18s}
+.cardlink:hover{color:var(--ink2)}
+
+/* ── DAILY SNAPSHOT ── */
+.snapshot-card{
+  background:var(--ink);border-radius:22px;padding:24px;margin-bottom:11px;
+  position:relative;overflow:hidden;
+}
+.snapshot-card::after{content:'';position:absolute;top:-80px;right:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.1),transparent 65%);pointer-events:none}
+.snap-label{font-size:10px;letter-spacing:1px;color:rgba(255,255,255,.35);margin-bottom:4px}
+.snap-title{font-size:14px;font-weight:500;color:rgba(255,255,255,.7);margin-bottom:18px}
+.snap-balance{font-family:'Geist Mono',monospace;font-size:46px;font-weight:500;color:#fff;letter-spacing:-2.5px;line-height:1;margin-bottom:18px}
+.snap-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.snap-stat{background:rgba(255,255,255,.07);border-radius:12px;padding:12px}
+.snap-slabel{font-size:10px;color:rgba(255,255,255,.3);margin-bottom:3px;letter-spacing:.3px}
+.snap-sval{font-family:'Geist Mono',monospace;font-size:17px;font-weight:500}
+.snap-pos{color:#4ADE80}.snap-neg{color:#F87171}.snap-neu{color:#fff}
+.snap-safe{background:rgba(59,130,246,.12);border-radius:13px;padding:13px;display:flex;justify-content:space-between;align-items:center}
+.snap-safe-left{font-size:11px;color:rgba(59,130,246,.7)}
+.snap-safe-amt{font-family:'Geist Mono',monospace;font-size:22px;font-weight:500;color:#93C5FD;letter-spacing:-1px}
+
+/* ── SCORE CARD ── */
+.score-card{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:11px}
+.score-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.score-overall{display:flex;align-items:flex-end;gap:6px}
+.score-big{font-family:'Geist Mono',monospace;font-size:52px;font-weight:500;color:var(--gmid);letter-spacing:-3px;line-height:1}
+.score-denom{font-size:16px;color:var(--ink3);margin-bottom:8px}
+.score-label{font-size:11px;color:var(--ink3);margin-left:2px;margin-bottom:10px}
+.score-ring-w{position:relative;width:68px;height:68px;flex-shrink:0}
+.score-ring-w svg{transform:rotate(-90deg)}
+.score-ring-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:var(--gmid)}
+.score-breakdown{display:flex;flex-direction:column;gap:10px}
+.sb-row{display:flex;align-items:center;gap:10px}
+.sb-name{font-size:12px;color:var(--ink2);width:130px;flex-shrink:0}
+.sb-track{flex:1;background:var(--s2);border-radius:50px;height:5px;overflow:hidden}
+.sb-fill{height:100%;border-radius:50px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.sb-val{font-family:'Geist Mono',monospace;font-size:11px;color:var(--ink2);width:24px;text-align:right}
+
+/* ── STREAK ── */
+.streak-card{
+  background:linear-gradient(135deg,#18120A 0%,#1C1505 100%);
+  border-radius:18px;padding:18px;margin-bottom:11px;
+  display:flex;align-items:center;justify-content:space-between;
+  border:1px solid rgba(245,158,11,.15);
+}
+.streak-left .streak-ttl{font-size:13px;font-weight:500;color:rgba(255,255,255,.6);margin-bottom:4px}
+.streak-left .streak-days{font-family:'Geist Mono',monospace;font-size:36px;font-weight:500;color:#FCD34D;letter-spacing:-1.5px;line-height:1}
+.streak-left .streak-sub{font-size:11px;color:rgba(255,255,255,.3);margin-top:3px}
+.streak-flames{display:flex;gap:3px;align-items:flex-end}
+.flame{font-size:22px;opacity:.3;transition:opacity .3s}
+.flame.on{opacity:1}
+
+/* ── SPENDING ── */
+.spend-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.spend-row:last-child{margin-bottom:0}
+.spend-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--s2);flex-shrink:0}
+.spend-name{font-size:12px;color:var(--ink2);width:74px;flex-shrink:0}
+.spend-track{flex:1;background:var(--s2);border-radius:50px;height:5px;overflow:hidden}
+.spend-fill{height:100%;border-radius:50px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.spend-val{font-family:'Geist Mono',monospace;font-size:11px;color:var(--ink2);width:56px;text-align:right}
+
+/* ── WEEKLY REALITY CHECK ── */
+.reality-card{background:var(--rbg);border:1px solid rgba(239,68,68,.12);border-radius:18px;padding:18px;margin-bottom:11px}
+.reality-ttl{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#B91C1C;margin-bottom:10px}
+.reality-main{font-size:15px;font-weight:500;color:var(--ink);margin-bottom:8px;line-height:1.5}
+.reality-highlight{font-family:'Geist Mono',monospace;font-size:22px;font-weight:500;color:#DC2626;margin-bottom:8px}
+.reality-if{font-size:13px;color:var(--ink2);line-height:1.6}
+.reality-save{font-size:16px;font-weight:600;color:var(--gmid);margin-top:4px}
+
+/* ── MONTHLY REFLECTION ── */
+.reflect-card{
+  background:linear-gradient(135deg,#0C1F0E 0%,#072410 100%);
+  border:1px solid rgba(34,197,94,.15);
+  border-radius:18px;padding:18px;margin-bottom:11px;
+}
+.reflect-ttl{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:rgba(34,197,94,.5);margin-bottom:14px}
+.reflect-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ref-stat{background:rgba(255,255,255,.06);border-radius:11px;padding:12px}
+.ref-label{font-size:10px;color:rgba(255,255,255,.35);margin-bottom:3px}
+.ref-val{font-family:'Geist Mono',monospace;font-size:18px;font-weight:500;color:#4ADE80}
+.ref-val.r{color:#F87171}
+.reflect-insight{font-size:13px;color:rgba(34,197,94,.8);line-height:1.55}
+.reflect-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.1);border-radius:50px;padding:5px 12px;font-size:11px;color:#4ADE80;margin-top:8px}
+
+/* ── EXP LIST ── */
+.exp-list{background:var(--s1);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:11px}
+.exp-item{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid var(--border);transition:background .15s}
+.exp-item:last-child{border-bottom:none}
+.exp-item:hover{background:var(--s2)}
+.expleft{display:flex;align-items:center;gap:10px}
+.expico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--s2);flex-shrink:0}
+.expname{font-size:13px;font-weight:400}
+.expcat{font-size:11px;color:var(--ink3);margin-top:1px}
+.expdeb{font-family:'Geist Mono',monospace;font-size:13px;color:var(--red)}
+
+/* ── EXPENSE INPUT ── */
+.qchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.qchip{background:var(--s1);border:1px solid var(--border2);border-radius:50px;padding:8px 16px;font-size:13px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.qchip:hover,.qchip.flash{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.acard{background:var(--s1);border:1px solid var(--border);border-radius:22px;padding:22px;margin-bottom:12px}
+.amtdisp{font-family:'Geist Mono',monospace;font-size:52px;font-weight:500;letter-spacing:-3px;color:var(--ink);text-align:center;margin-bottom:20px;min-height:64px;line-height:1;transition:all .1s}
+.amtdisp.zero{color:var(--ink4)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.key{background:var(--bg);border:1px solid var(--border2);border-radius:13px;padding:16px;font-family:'Geist Mono',monospace;font-size:19px;text-align:center;cursor:pointer;transition:all .12s;user-select:none}
+.key:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.key:active{transform:scale(.92)}
+.key.s2{grid-column:span 2}
+.catsgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:16px}
+.catbtn{background:var(--bg);border:1.5px solid var(--border);border-radius:13px;padding:12px 8px 10px;text-align:center;cursor:pointer;transition:all .18s}
+.catbtn:hover{border-color:var(--ink2)}
+.catbtn.on{background:var(--ink);border-color:var(--ink)}
+.catbtn .ci{font-size:18px;display:block;margin-bottom:4px}
+.catbtn .cn{font-size:10px;font-weight:500;color:var(--ink2);transition:color .18s;letter-spacing:.2px}
+.catbtn.on .cn{color:#fff}
+.addbtn{width:100%;padding:16px;background:var(--ink);color:#fff;border:none;border-radius:13px;font-family:'Geist',sans-serif;font-size:16px;font-weight:500;cursor:pointer;transition:all .2s}
+.addbtn:hover{background:#181818;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+
+/* ── PROJECTION ── */
+.projhero{background:var(--ink);border-radius:22px;padding:24px;margin-bottom:11px;position:relative;overflow:hidden}
+.projhero::after{content:'';position:absolute;bottom:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.1),transparent 65%);pointer-events:none}
+.phlabel{font-size:10px;letter-spacing:1px;color:rgba(255,255,255,.35);margin-bottom:6px}
+.phval{font-family:'Geist Mono',monospace;font-size:38px;font-weight:500;color:#fff;letter-spacing:-2px;margin-bottom:16px;line-height:1}
+.phslider{width:100%;accent-color:var(--green);cursor:pointer;margin-bottom:6px}
+.phrange{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.3)}
+.projcards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:11px}
+.pjcard{background:var(--s1);border:1px solid var(--border);border-radius:15px;padding:14px;text-align:center}
+.pjyr{font-size:10px;letter-spacing:.5px;color:var(--ink3);margin-bottom:5px}
+.pjval{font-family:'Geist Mono',monospace;font-size:17px;font-weight:500;color:var(--gmid);letter-spacing:-.5px}
+.chartcard{background:var(--s1);border:1px solid var(--border);border-radius:18px;padding:17px;margin-bottom:11px}
+.chhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.chtitle{font-size:13px;font-weight:500}
+.chnote{font-size:11px;color:var(--ink3)}
+.chwrap{height:175px;position:relative}
+.projtip{background:var(--gbg);border:1px solid rgba(34,197,94,.15);border-radius:15px;padding:15px;margin-bottom:11px}
+.pttext{font-size:12px;color:var(--gmid);line-height:1.6}
+
+/* ── SHARE CARDS ── */
+.share-intro{font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:18px}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px}
+.sc-wrap{cursor:pointer;transition:transform .2s;border-radius:18px;overflow:hidden}
+.sc-wrap:hover{transform:scale(1.02)}
+.sc{border-radius:18px;padding:20px;position:relative;overflow:hidden;aspect-ratio:1;display:flex;flex-direction:column;justify-content:space-between}
+.sc-dark{background:#0A0A0A}
+.sc-forest{background:#06200E}
+.sc-chalk{background:#F6F5F1;border:1px solid #E0DFD8}
+.sc-gold{background:#150E00}
+.sc-brand{font-size:10px;font-weight:700;letter-spacing:1.5px}
+.sc-dark .sc-brand,.sc-forest .sc-brand,.sc-gold .sc-brand{color:rgba(255,255,255,.25)}
+.sc-chalk .sc-brand{color:#C0BFB7}
+.sc-lbl{font-size:9px;letter-spacing:.8px;margin-bottom:5px}
+.sc-dark .sc-lbl,.sc-forest .sc-lbl,.sc-gold .sc-lbl{color:rgba(255,255,255,.35)}
+.sc-chalk .sc-lbl{color:#9A9A94}
+.sc-val{font-family:'Geist Mono',monospace;font-size:26px;font-weight:500;letter-spacing:-1.5px;line-height:1}
+.sc-dark .sc-val{color:#fff}
+.sc-forest .sc-val{color:#4ADE80}
+.sc-chalk .sc-val{color:#0A0A0A}
+.sc-gold .sc-val{color:#FCD34D}
+.sc-sub{font-size:10px;margin-top:4px}
+.sc-dark .sc-sub,.sc-forest .sc-sub,.sc-gold .sc-sub{color:rgba(255,255,255,.35)}
+.sc-chalk .sc-sub{color:#9A9A94}
+.sc-foot{display:flex;justify-content:space-between;align-items:flex-end}
+.sc-tag{font-size:9px}
+.sc-dark .sc-tag,.sc-forest .sc-tag,.sc-gold .sc-tag{color:rgba(255,255,255,.2)}
+.sc-chalk .sc-tag{color:#C0BFB7}
+.expbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.expbtn{padding:13px;background:var(--s1);color:var(--ink);border:1px solid var(--border);border-radius:12px;font-family:'Geist',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px}
+.expbtn:hover{background:var(--s2)}
+
+/* Notification toast */
+.toast{
+  position:fixed;bottom:calc(var(--tab) + 20px);left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:50px;
+  font-size:13px;font-weight:500;z-index:999;
+  opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:680px){
+  .gnav-links{display:none}
+  .gnav{padding:0 18px}
+  .feat-grid{grid-template-columns:1fr}
+  .statsbar{grid-template-columns:1fr;padding:40px 24px}
+  .sblk:not(:last-child){border-right:none;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:24px;margin-bottom:24px}
+  footer{flex-direction:column;gap:10px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- GLOBAL NAV -->
+<nav class="gnav">
+  <div class="logo" onclick="go('landing')">Velth<em>.</em></div>
+  <div class="gnav-links">
+    <a onclick="go('landing')">Home</a>
+    <a onclick="goApp('dash')">Dashboard</a>
+    <a onclick="goApp('add')">Add</a>
+    <a onclick="goApp('proj')">Wealth</a>
+    <a onclick="goApp('share')">Share</a>
+  </div>
+  <button class="gcta" onclick="go('onboarding')">Get Started →</button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════ LANDING ══════════════ -->
+<div id="landing" class="screen active">
+  <section class="hero">
+    <div class="hero-badge">Beta · Free Forever · Made for India</div>
+    <h1>Your money,<br><em>crystal clear</em><br>every <span class="dim">morning.</span></h1>
+    <p class="hero-sub">Velth gives you a daily 10-second snapshot of your finances. Track habits, build streaks, and grow your wealth.</p>
+    <div class="hero-ctas">
+      <button class="btn1" onclick="go('onboarding')">Start Free — Takes 60 Seconds</button>
+      <button class="btn2" onclick="goApp('proj')">See Wealth Projection</button>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="ph-snapshot">
+          <div class="ph-snap-title">TODAY'S MONEY SNAPSHOT</div>
+          <div class="ph-snap-row"><span class="ph-snap-label">Balance</span><span class="ph-snap-val pos">₹24,600</span></div>
+          <div class="ph-snap-row"><span class="ph-snap-label">Spent Today</span><span class="ph-snap-val neg">₹180</span></div>
+          <div class="ph-snap-row" style="margin-bottom:0"><span class="ph-snap-label">Saved This Month</span><span class="ph-snap-val pos">₹12,420</span></div>
+          <div class="ph-score-row">
+            <div><div class="ph-score-big">78</div></div>
+            <div><div class="ph-score-label">Financial Health</div><div style="font-size:11px;color:rgba(255,255,255,.4)">Savings rate: 56%</div></div>
+          </div>
+        </div>
+        <div class="ph-streak">
+          <div class="ph-streak-fire">🔥</div>
+          <div class="ph-streak-text">Day 12 streak · Keep going!</div>
+        </div>
+        <div class="ph-safe">
+          <div class="ph-safe-label">SAFE TO SPEND TODAY</div>
+          <div class="ph-safe-amt">₹420</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="social-row">
+      <div class="avstack">
+        <div class="av" style="background:#DCFCE7;color:#15803D">PK</div>
+        <div class="av" style="background:#DBEAFE;color:#1D4ED8">AR</div>
+        <div class="av" style="background:#FEF3C7;color:#92400E">SM</div>
+        <div class="av" style="background:#F3E8FF;color:#7E22CE">RV</div>
+      </div>
+      <span class="social-txt">Join 2,400+ young Indians tracking their wealth</span>
+    </div>
+  </section>
+
+  <section class="lsec">
+    <div class="ltag">Why Velth works</div>
+    <h2 class="lh">10 features that build<br>a real money <em>habit.</em></h2>
+    <p class="lsub">Most apps overwhelm. Velth uses behavioral psychology to make finance feel rewarding.</p>
+    <div class="feat-grid">
+      <div class="fcard"><div class="fnum">01</div><div class="fico" style="background:#DCFCE7">⚡</div><h3>Daily 10-Second Snapshot</h3><p>Open Velth every morning to see your balance, today's spending, and monthly savings in one glance.</p></div>
+      <div class="fcard"><div class="fnum">02</div><div class="fico" style="background:#DBEAFE">🏆</div><h3>Financial Health Score</h3><p>A 0–100 score that improves as your habits improve. Savings rate + spending control + consistency.</p></div>
+      <div class="fcard"><div class="fnum">03</div><div class="fico" style="background:#FEE2E2">🔥</div><h3>Streak System</h3><p>Track consecutive days of expense logging. Breaking streaks hurts — so you keep coming back.</p></div>
+      <div class="fcard"><div class="fnum">04</div><div class="fico" style="background:#FEF3C7">💡</div><h3>Weekly Reality Check</h3><p>"You spent ₹2,800 on food. Cut 20% and save ₹29,000/year." Numbers that make you act.</p></div>
+      <div class="fcard"><div class="fnum">05</div><div class="fico" style="background:#F3E8FF">📅</div><h3>Monthly Reflection</h3><p>Every month, see exactly how your savings rate improved and celebrate progress.</p></div>
+      <div class="fcard"><div class="fnum">06</div><div class="fico" style="background:#E0F2FE">🎯</div><h3>Safe To Spend Today</h3><p>Velth calculates exactly how much you can spend today without hurting your monthly goals.</p></div>
+    </div>
+  </section>
+
+  <div style="padding:0 24px;max-width:900px;margin:0 auto">
+    <div class="statsbar" style="margin-bottom:100px">
+      <div class="sblk"><div class="sbig"><em>10</em>s</div><div class="slabel">Daily money snapshot</div></div>
+      <div class="sblk"><div class="sbig"><em>2</em>s</div><div class="slabel">To log any expense</div></div>
+      <div class="sblk"><div class="sbig"><em>0</em></div><div class="slabel">Ads, fees, or data sold</div></div>
+    </div>
+  </div>
+
+  <div class="trustsec">
+    <div class="trustin">
+      <h2 class="lh" style="margin-bottom:10px">Built on <em>trust.</em></h2>
+      <p>Your financial data stays on your device. We never sell, share, or monetise your information.</p>
+      <div class="tbadges">
+        <div class="tbadge">Private by default</div>
+        <div class="tbadge">Zero ads ever</div>
+        <div class="tbadge">Encrypted storage</div>
+        <div class="tbadge">No bank login</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fcta">
+    <h2>Start your<br>financial <em>clarity.</em></h2>
+    <p>Free forever. No credit card. No spam. Just clarity.</p>
+    <button class="btn1" onclick="go('onboarding')">Open Velth Now →</button>
+  </div>
+  <footer>
+    <div class="logo">Velth<em>.</em></div>
+    <div>Made with care for India's next generation · 2025</div>
+  </footer>
+</div>
+
+<!-- ══════════════ ONBOARDING ══════════════ -->
+<div id="onboarding" class="screen">
+  <div class="ob-wrap">
+    <div class="ob-dots">
+      <div class="ob-dot on" id="d0"></div>
+      <div class="ob-dot" id="d1"></div>
+      <div class="ob-dot" id="d2"></div>
+    </div>
+    <div class="ob-step active" id="os0">
+      <div class="ob-icon">💰</div>
+      <div class="ob-h">What's your monthly <em>income?</em></div>
+      <div class="ob-sub">Used to calculate your savings rate and health score.</div>
+      <div class="ob-lbl">Monthly Take-Home</div>
+      <div class="ob-pfx"><input class="ob-inp" type="number" id="ob-inc" placeholder="75000" min="1000"></div>
+      <button class="ob-btn" onclick="obGo(1)">Continue →</button>
+      <div class="ob-back" onclick="goApp('dash')">Skip onboarding</div>
+    </div>
+    <div class="ob-step" id="os1">
+      <div class="ob-icon">🎯</div>
+      <div class="ob-h">Your main <em>financial goal?</em></div>
+      <div class="ob-sub">We'll personalise your dashboard for this.</div>
+      <div class="ob-chips">
+        <div class="ob-chip" onclick="pickChip(this,'goal')"><span class="ob-chipico">🏠</span>Buy a home</div>
+        <div class="ob-chip" onclick="pickChip(this,'goal')"><span class="ob-chipico">📈</span>Build investments</div>
+        <div class="ob-chip" onclick="pickChip(this,'goal')"><span class="ob-chipico">✈️</span>Travel more</div>
+        <div class="ob-chip" onclick="pickChip(this,'goal')"><span class="ob-chipico">🛡️</span>Emergency fund</div>
+        <div class="ob-chip" onclick="pickChip(this,'goal')"><span class="ob-chipico">🎓</span>Education</div>
+      </div>
+      <button class="ob-btn" onclick="obGo(2)">Continue →</button>
+      <div class="ob-back" onclick="obGo(0)">← Back</div>
+    </div>
+    <div class="ob-step" id="os2">
+      <div class="ob-icon">📊</div>
+      <div class="ob-h">Biggest <em>spending</em> category?</div>
+      <div class="ob-sub">Just a rough idea — you can update this anytime.</div>
+      <div class="ob-chips">
+        <div class="ob-chip" onclick="pickChip(this,'spend')"><span class="ob-chipico">🍔</span>Food & Dining</div>
+        <div class="ob-chip" onclick="pickChip(this,'spend')"><span class="ob-chipico">🚗</span>Transport</div>
+        <div class="ob-chip" onclick="pickChip(this,'spend')"><span class="ob-chipico">🛍️</span>Shopping</div>
+        <div class="ob-chip" onclick="pickChip(this,'spend')"><span class="ob-chipico">🎬</span>Entertainment</div>
+        <div class="ob-chip" onclick="pickChip(this,'spend')"><span class="ob-chipico">💡</span>Bills</div>
+      </div>
+      <button class="ob-btn" onclick="obFinish()">Show My Dashboard 🎉</button>
+      <div class="ob-back" onclick="obGo(1)">← Back</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app" class="screen">
+  <div class="ashell">
+    <!-- App bar -->
+    <div class="abar">
+      <div class="abar-in">
+        <div class="abar-left">
+          <div class="abar-greet" id="abar-greet">Good morning</div>
+          <div class="abar-name" id="abar-name">Praveen</div>
+        </div>
+        <div class="abar-right">
+          <div class="streak-pill"><span class="streak-fire">🔥</span><span id="streak-count">12</span></div>
+          <div class="av-circle" id="abar-av">PR</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="tab-dash" class="ascroll">
+      <!-- Daily Snapshot -->
+      <div class="snapshot-card anim-up">
+        <div class="snap-label">TODAY'S MONEY SNAPSHOT</div>
+        <div class="snap-title">Good morning. Here's your money.</div>
+        <div class="snap-balance" id="sn-balance">₹24,600</div>
+        <div class="snap-grid">
+          <div class="snap-stat"><div class="snap-slabel">SPENT TODAY</div><div class="snap-sval snap-neg" id="sn-today">₹180</div></div>
+          <div class="snap-stat"><div class="snap-slabel">SAVED THIS MONTH</div><div class="snap-sval snap-pos" id="sn-saved">₹12,420</div></div>
+          <div class="snap-stat"><div class="snap-slabel">MONTHLY INCOME</div><div class="snap-sval snap-neu" id="sn-income">₹75,000</div></div>
+          <div class="snap-stat"><div class="snap-slabel">SAVINGS RATE</div><div class="snap-sval snap-pos" id="sn-rate">56.7%</div></div>
+        </div>
+        <div class="snap-safe">
+          <div class="snap-safe-left">💙 Safe to spend today</div>
+          <div class="snap-safe-amt" id="sn-safe">₹420</div>
+        </div>
+      </div>
+
+      <!-- Financial Health Score -->
+      <div class="score-card anim-up delay1">
+        <div class="score-top">
+          <div>
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:4px;font-weight:500;letter-spacing:.3px">FINANCIAL HEALTH SCORE</div>
+            <div class="score-overall">
+              <div class="score-big" id="sc-big">84</div>
+              <div>
+                <div class="score-denom">/100</div>
+                <div class="score-label">Excellent</div>
+              </div>
+            </div>
+          </div>
+          <div class="score-ring-w">
+            <svg width="68" height="68" viewBox="0 0 68 68">
+              <circle cx="34" cy="34" r="28" fill="none" stroke="#E8E7E2" stroke-width="6"/>
+              <circle cx="34" cy="34" r="28" fill="none" stroke="#22C55E" stroke-width="6"
+                stroke-dasharray="175.9" stroke-dashoffset="28.1" stroke-linecap="round" id="score-arc"/>
+            </svg>
+            <div class="score-ring-n" id="sc-ring">84</div>
+          </div>
+        </div>
+        <div class="score-breakdown">
+          <div class="sb-row"><div class="sb-name">Savings Rate</div><div class="sb-track"><div class="sb-fill" style="width:80%;background:#22C55E"></div></div><div class="sb-val">80</div></div>
+          <div class="sb-row"><div class="sb-name">Spending Control</div><div class="sb-track"><div class="sb-fill" style="width:70%;background:#3B82F6"></div></div><div class="sb-val">70</div></div>
+          <div class="sb-row"><div class="sb-name">Tracking Consistency</div><div class="sb-track"><div class="sb-fill" style="width:90%;background:#A855F7"></div></div><div class="sb-val">90</div></div>
+        </div>
+      </div>
+
+      <!-- Streak -->
+      <div class="streak-card anim-up delay2">
+        <div class="streak-left">
+          <div class="streak-ttl">EXPENSE TRACKING STREAK</div>
+          <div class="streak-days" id="streak-days">12</div>
+          <div class="streak-sub">days · Don't break the chain!</div>
+        </div>
+        <div class="streak-flames" id="streak-flames"></div>
+      </div>
+
+      <!-- Spending -->
+      <div class="card anim-up delay2">
+        <div class="cardh"><div class="cardhttl">This Month's Spending</div><div class="cardlink" onclick="switchTab('add')">Add →</div></div>
+        <div id="spend-bars"></div>
+      </div>
+
+      <!-- Weekly Reality Check -->
+      <div class="reality-card anim-up delay3">
+        <div class="reality-ttl">⚠️ WEEKLY REALITY CHECK</div>
+        <div class="reality-main">You spent on food this week:</div>
+        <div class="reality-highlight">₹2,800</div>
+        <div class="reality-if">If you reduce this by 20% —<br>
+        <span class="reality-save">You save ₹29,000 / year</span></div>
+      </div>
+
+      <!-- Monthly Reflection -->
+      <div class="reflect-card anim-up delay3">
+        <div class="reflect-ttl">🌱 MONTHLY REFLECTION — MARCH</div>
+        <div class="reflect-grid">
+          <div class="ref-stat"><div class="ref-label">SAVED</div><div class="ref-val">₹12,300</div></div>
+          <div class="ref-stat"><div class="ref-label">SPENT</div><div class="ref-val r">₹21,500</div></div>
+        </div>
+        <div class="reflect-insight">You improved your savings rate by <strong style="color:#4ADE80">8%</strong> compared to last month. Your best month yet.</div>
+        <div class="reflect-badge">🏆 Personal best savings rate</div>
+      </div>
+
+      <!-- Recent expenses -->
+      <div class="cardh" style="margin-bottom:10px"><div class="cardhttl">Recent Expenses</div><div class="cardlink" onclick="switchTab('add')">Add new +</div></div>
+      <div class="exp-list" id="dash-list"></div>
+    </div>
+
+    <!-- ADD EXPENSE -->
+    <div id="tab-add" class="ascroll" style="display:none">
+      <div class="qchips" id="qchips"></div>
+      <div class="acard">
+        <div class="amtdisp zero" id="amtd">₹0</div>
+        <div class="kp" id="kpgrid"></div>
+        <div class="catsgrid" id="catsg"></div>
+        <button class="addbtn" onclick="doAdd()">Add Expense</button>
+      </div>
+      <div class="cardh" style="margin-bottom:10px"><div class="cardhttl">Today</div></div>
+      <div class="exp-list" id="today-list"></div>
+    </div>
+
+    <!-- WEALTH PROJECTION -->
+    <div id="tab-proj" class="ascroll" style="display:none">
+      <div class="projhero">
+        <div class="phlabel">MONTHLY SAVINGS</div>
+        <div class="phval" id="phval">₹42,550</div>
+        <input type="range" class="phslider" id="pslider" min="5000" max="150000" value="42550" step="500" oninput="updateProj()">
+        <div class="phrange"><span>₹5K</span><span>₹1.5L</span></div>
+      </div>
+      <div class="projcards">
+        <div class="pjcard"><div class="pjyr">5 YEARS</div><div class="pjval" id="pj5">—</div></div>
+        <div class="pjcard"><div class="pjyr">10 YEARS</div><div class="pjval" id="pj10">—</div></div>
+        <div class="pjcard"><div class="pjyr">20 YEARS</div><div class="pjval" id="pj20">—</div></div>
+      </div>
+      <div class="chartcard">
+        <div class="chhead"><div class="chtitle">Wealth Growth</div><div class="chnote">12% annual returns · SIP</div></div>
+        <div class="chwrap"><canvas id="wchart"></canvas></div>
+      </div>
+      <div class="projtip"><div class="pttext" id="pjtip">Loading projection…</div></div>
+    </div>
+
+    <!-- SHARE CARDS -->
+    <div id="tab-share" class="ascroll" style="display:none">
+      <div class="share-intro">Tap any card to save it as an image. Share your progress and inspire others.</div>
+      <div class="sc-grid">
+        <div class="sc-wrap" onclick="exportCard('scard-nw')">
+          <div class="sc sc-dark" id="scard-nw">
+            <div class="sc-brand">VELTH</div>
+            <div><div class="sc-lbl">NET WORTH</div><div class="sc-val" id="sc-nwv">₹4,28,500</div><div class="sc-sub">+₹42,550 this month</div></div>
+            <div class="sc-foot"><div class="sc-tag">velth.app</div></div>
+          </div>
+        </div>
+        <div class="sc-wrap" onclick="exportCard('scard-score')">
+          <div class="sc sc-forest" id="scard-score">
+            <div class="sc-brand">VELTH</div>
+            <div><div class="sc-lbl">HEALTH SCORE</div><div class="sc-val" id="sc-scorev">84/100</div><div class="sc-sub">Top 15% · Excellent</div></div>
+            <div class="sc-foot"><div class="sc-tag">velth.app</div></div>
+          </div>
+        </div>
+        <div class="sc-wrap" onclick="exportCard('scard-sav')">
+          <div class="sc sc-chalk" id="scard-sav">
+            <div class="sc-brand">VELTH</div>
+            <div><div class="sc-lbl">SAVED THIS MONTH</div><div class="sc-val" id="sc-savv">₹42,550</div><div class="sc-sub">56.7% savings rate</div></div>
+            <div class="sc-foot"><div class="sc-tag">velth.app</div></div>
+          </div>
+        </div>
+        <div class="sc-wrap" onclick="exportCard('scard-fut')">
+          <div class="sc sc-gold" id="scard-fut">
+            <div class="sc-brand">VELTH</div>
+            <div><div class="sc-lbl">IN 20 YEARS</div><div class="sc-val" id="sc-futv">₹2.5Cr</div><div class="sc-sub">At current savings rate</div></div>
+            <div class="sc-foot"><div class="sc-tag">velth.app</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--ink3);text-align:center;margin-bottom:14px">Tap a card to download as PNG</div>
+      <div class="expbtns">
+        <button class="expbtn" onclick="exportCard('scard-nw')">💰 Net Worth</button>
+        <button class="expbtn" onclick="exportCard('scard-score')">🏆 Score</button>
+        <button class="expbtn" onclick="exportCard('scard-sav')">💚 Savings</button>
+        <button class="expbtn" onclick="exportCard('scard-fut')">🚀 Future</button>
+      </div>
+    </div>
+
+    <!-- TAB BAR -->
+    <div class="tabbar">
+      <div class="tbtn active" id="tbtn-dash" onclick="switchTab('dash')"><div class="tibtn">🏠</div>HOME</div>
+      <div class="tbtn" id="tbtn-add" onclick="switchTab('add')"><div class="tibtn">⚡</div>ADD</div>
+      <div class="tbtn" id="tbtn-proj" onclick="switchTab('proj')"><div class="tibtn">📈</div>GROW</div>
+      <div class="tbtn" id="tbtn-share" onclick="switchTab('share')"><div class="tibtn">🔗</div>SHARE</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ─────────────────────────────────────
+const S = {
+  income: 75000, savings: 42550, streak: 12,
+  netWorth: 428500, spentToday: 180,
+  score: 84, selCat: 'Food', curAmt: '',
+  expenses: [
+    {n:'Swiggy Dinner',cat:'Food',ico:'🍔',amt:248,t:'8:45 PM'},
+    {n:'Uber to Office',cat:'Transport',ico:'🚗',amt:95,t:'9:12 AM'},
+    {n:'Netflix',cat:'Subscriptions',ico:'🎬',amt:649,t:'Yesterday'},
+    {n:'D-Mart Groceries',cat:'Shopping',ico:'🛍️',amt:1840,t:'Yesterday'},
+    {n:'Electricity Bill',cat:'Bills',ico:'💡',amt:1850,t:'2 days ago'},
+    {n:'Zomato Lunch',cat:'Food',ico:'🍜',amt:312,t:'2 days ago'},
+  ],
+  spends: [
+    {n:'Food',ico:'🍔',amt:4820,c:'#22C55E'},
+    {n:'Bills',ico:'💡',amt:3200,c:'#3B82F6'},
+    {n:'Shopping',ico:'🛍️',amt:2640,c:'#A855F7'},
+    {n:'Transport',ico:'🚗',amt:1480,c:'#F59E0B'},
+    {n:'Subs',ico:'🎬',amt:1298,c:'#EF4444'},
+  ],
+};
+const CATS = [
+  {n:'Food',i:'🍔'},{n:'Transport',i:'🚗'},{n:'Shopping',i:'🛍️'},
+  {n:'Bills',i:'💡'},{n:'Subscriptions',i:'🎬'},{n:'Entertainment',i:'🎮'},
+];
+let wChart = null;
+
+// ─── NAVIGATION ────────────────────────────────
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goApp(tab) { go('app'); switchTab(tab); }
+function switchTab(tab) {
+  ['dash','add','proj','share'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+    document.getElementById('tbtn-'+t).classList.toggle('active', t===tab);
+  });
+  if(tab==='proj') setTimeout(initChart, 80);
+  if(tab==='share') refreshShareCards();
+}
+
+// ─── ONBOARDING ─────────────────────────────────
+function obGo(step) {
+  [0,1,2].forEach(i => {
+    document.getElementById('os'+i).classList.toggle('active', i===step);
+    const d = document.getElementById('d'+i);
+    d.className = 'ob-dot' + (i<step?' done':i===step?' on':'');
+  });
+}
+function pickChip(el, group) {
+  el.closest('.ob-chips').querySelectorAll('.ob-chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function obFinish() {
+  const inc = parseInt(document.getElementById('ob-inc').value) || 75000;
+  S.income = inc; S.savings = Math.round(inc * 0.57); S.netWorth = inc * 5.7;
+  refreshDash(); goApp('dash');
+  showToast('🎉 Welcome to Velth! Your dashboard is ready.');
+}
+
+// ─── GREETING ────────────────────────────────────
+function setGreeting() {
+  const h = new Date().getHours();
+  const greet = h<12 ? 'Good morning' : h<17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('abar-greet').textContent = greet;
+  document.getElementById('abar-name').textContent = 'Praveen';
+}
+
+// ─── DASHBOARD ───────────────────────────────────
+function refreshDash() {
+  const spent = S.income - S.savings;
+  const rate = ((S.savings / S.income)*100).toFixed(1);
+  const safe = Math.max(0, Math.round((S.savings/30) - S.spentToday));
+  document.getElementById('sn-balance').textContent = '₹' + (S.income*0.328).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  document.getElementById('sn-today').textContent = '₹' + S.spentToday.toLocaleString('en-IN');
+  document.getElementById('sn-saved').textContent = '₹' + S.savings.toLocaleString('en-IN');
+  document.getElementById('sn-income').textContent = '₹' + S.income.toLocaleString('en-IN');
+  document.getElementById('sn-rate').textContent = rate + '%';
+  document.getElementById('sn-safe').textContent = '₹' + safe.toLocaleString('en-IN');
+  renderSpendBars(); renderList('dash-list', S.expenses);
+  renderStreakFlames();
+}
+function renderSpendBars() {
+  const el = document.getElementById('spend-bars'); if(!el) return;
+  const max = Math.max(...S.spends.map(x=>x.amt));
+  el.innerHTML = S.spends.map(d=>`
+    <div class="spend-row">
+      <div class="spend-ico">${d.ico}</div>
+      <div class="spend-name">${d.n}</div>
+      <div class="spend-track"><div class="spend-fill" style="width:${Math.round(d.amt/max*100)}%;background:${d.c}"></div></div>
+      <div class="spend-val">₹${d.amt.toLocaleString('en-IN')}</div>
+    </div>`).join('');
+}
+function renderList(id, items) {
+  const el = document.getElementById(id); if(!el) return;
+  el.innerHTML = items.slice(0,5).map(e=>`
+    <div class="exp-item">
+      <div class="expleft"><div class="expico">${e.ico}</div><div><div class="expname">${e.n}</div><div class="expcat">${e.cat} · ${e.t}</div></div></div>
+      <div class="expdeb">-₹${e.amt.toLocaleString('en-IN')}</div>
+    </div>`).join('');
+}
+function renderStreakFlames() {
+  const el = document.getElementById('streak-flames'); if(!el) return;
+  const count = Math.min(S.streak, 7);
+  el.innerHTML = Array.from({length:7},(_,i)=>`<div class="flame ${i<count?'on':''}">🔥</div>`).join('');
+  document.getElementById('streak-days').textContent = S.streak;
+  document.getElementById('streak-count').textContent = S.streak;
+}
+
+// ─── EXPENSE INPUT ────────────────────────────────
+function buildKP() {
+  const el = document.getElementById('kpgrid'); if(!el) return;
+  el.innerHTML = '';
+  [1,2,3,4,5,6,7,8,9].forEach(n=>{
+    const d=document.createElement('div');d.className='key';d.textContent=n;
+    d.onclick=()=>kp(String(n));el.appendChild(d);
+  });
+  const del=document.createElement('div');del.className='key';del.textContent='⌫';del.onclick=()=>kp('⌫');el.appendChild(del);
+  const z=document.createElement('div');z.className='key s2';z.textContent='0';z.onclick=()=>kp('0');el.appendChild(z);
+}
+function kp(k) {
+  if(k==='⌫') S.curAmt=S.curAmt.slice(0,-1);
+  else if(S.curAmt.length<7) S.curAmt+=k;
+  const d=document.getElementById('amtd');
+  d.textContent='₹'+parseInt(S.curAmt||'0').toLocaleString('en-IN');
+  d.classList.toggle('zero',!S.curAmt);
+}
+function buildCats() {
+  const el=document.getElementById('catsg'); if(!el) return;
+  el.innerHTML=CATS.map(c=>`
+    <div class="catbtn ${c.n===S.selCat?'on':''}" data-cat="${c.n}" onclick="pickCat('${c.n}')">
+      <span class="ci">${c.i}</span><span class="cn">${c.n}</span>
+    </div>`).join('');
+}
+function pickCat(name) {
+  S.selCat=name;
+  document.querySelectorAll('.catbtn').forEach(b=>b.classList.toggle('on',b.dataset.cat===name));
+}
+function buildQChips() {
+  const el=document.getElementById('qchips'); if(!el) return;
+  const chips=[{a:120,c:'Food',i:'🍔'},{a:80,c:'Transport',i:'🚗'},{a:350,c:'Shopping',i:'🛍️'},{a:499,c:'Subscriptions',i:'🎬'},{a:200,c:'Bills',i:'💡'}];
+  el.innerHTML=chips.map(x=>`<div class="qchip" onclick="qAdd(${x.a},'${x.c}','${x.i}')">₹${x.a} ${x.c}</div>`).join('');
+}
+function qAdd(amt,cat,ico) {
+  S.curAmt=String(amt); S.selCat=cat;
+  document.getElementById('amtd').textContent='₹'+amt.toLocaleString('en-IN');
+  document.getElementById('amtd').classList.remove('zero');
+  pickCat(cat);
+  document.querySelectorAll('.qchip').forEach(c=>{
+    if(c.textContent.includes('₹'+amt)){c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),350);}
+  });
+}
+function doAdd() {
+  if(!S.curAmt||S.curAmt==='0'){showToast('Enter an amount first');return;}
+  const amt=parseInt(S.curAmt);
+  const c=CATS.find(x=>x.n===S.selCat);
+  S.expenses.unshift({n:S.selCat,cat:S.selCat,ico:c?.i||'💸',amt,t:'Just now'});
+  S.spentToday+=amt;
+  S.streak=Math.min(S.streak+1,999);
+  const sp=S.spends.find(x=>x.n===S.selCat||S.selCat.startsWith(x.n.slice(0,4)));
+  if(sp) sp.amt+=amt;
+  S.curAmt='';
+  document.getElementById('amtd').textContent='₹0';
+  document.getElementById('amtd').classList.add('zero');
+  renderList('dash-list',S.expenses); renderList('today-list',S.expenses);
+  renderSpendBars(); renderStreakFlames(); refreshShareCards();
+  showToast('✅ ₹'+amt.toLocaleString('en-IN')+' logged · Streak: '+S.streak+' days 🔥');
+}
+
+// ─── PROJECTION ──────────────────────────────────
+function sip(m,yr,r=0.12){const mo=r/12,n=yr*12;return m*((Math.pow(1+mo,n)-1)/mo);}
+function fmtCr(v){
+  if(v>=10000000)return '₹'+(v/10000000).toFixed(1)+'Cr';
+  if(v>=100000)return '₹'+Math.round(v/100000)+'L';
+  return '₹'+Math.round(v).toLocaleString('en-IN');
+}
+function updateProj() {
+  const s=parseInt(document.getElementById('pslider').value);
+  S.savings=s;
+  document.getElementById('phval').textContent='₹'+s.toLocaleString('en-IN');
+  document.getElementById('pj5').textContent=fmtCr(sip(s,5));
+  document.getElementById('pj10').textContent=fmtCr(sip(s,10));
+  document.getElementById('pj20').textContent=fmtCr(sip(s,20));
+  const yrs=Math.round(Math.log(25*12/s+1)/Math.log(1.01));
+  document.getElementById('pjtip').innerHTML=`At ₹${s.toLocaleString('en-IN')}/month you could reach <strong>financial independence</strong> in approximately <strong>${Math.min(yrs,30)} years</strong>. Saving ₹10,000 more per month gets you there ${Math.min(3,Math.round(yrs*.15))} years sooner.`;
+  if(wChart){
+    wChart.data.datasets[0].data=Array.from({length:21},(_,i)=>Math.round(sip(s,i)));
+    wChart.update('none');
+  }
+  refreshShareCards();
+}
+function initChart() {
+  const ctx=document.getElementById('wchart'); if(!ctx) return;
+  if(wChart){wChart.destroy();wChart=null;}
+  const s=S.savings;
+  const data=Array.from({length:21},(_,i)=>Math.round(sip(s,i)));
+  wChart=new Chart(ctx,{
+    type:'line',
+    data:{labels:data.map((_,i)=>i===0?'Now':i%5===0?(i+'yr'):''),datasets:[{
+      data,fill:true,tension:.45,
+      borderColor:'#22C55E',borderWidth:2.5,
+      backgroundColor:'rgba(34,197,94,.07)',
+      pointRadius:0,pointHoverRadius:5,
+      pointHoverBackgroundColor:'#22C55E',
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#0A0A0A',titleColor:'rgba(255,255,255,.5)',bodyColor:'#fff',padding:10,cornerRadius:10,callbacks:{label:c=>' '+fmtCr(c.raw)}}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#8A8A82',font:{size:10},maxRotation:0}},
+        y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#8A8A82',font:{size:10},callback:v=>fmtCr(v)},border:{display:false}}
+      }
+    }
+  });
+  document.getElementById('pj5').textContent=fmtCr(sip(S.savings,5));
+  document.getElementById('pj10').textContent=fmtCr(sip(S.savings,10));
+  document.getElementById('pj20').textContent=fmtCr(sip(S.savings,20));
+  document.getElementById('phval').textContent='₹'+S.savings.toLocaleString('en-IN');
+  updateProj();
+}
+
+// ─── SHARE CARDS ─────────────────────────────────
+function refreshShareCards() {
+  const fmt=v=>v>=100000?(v/100000).toFixed(1)+'L':v.toLocaleString('en-IN');
+  document.getElementById('sc-nwv').textContent='₹'+fmt(S.netWorth);
+  document.getElementById('sc-scorev').textContent=S.score+'/100';
+  document.getElementById('sc-savv').textContent='₹'+S.savings.toLocaleString('en-IN');
+  document.getElementById('sc-futv').textContent=fmtCr(sip(S.savings,20));
+}
+function exportCard(id) {
+  const el=document.getElementById(id); if(!el) return;
+  if(typeof html2canvas==='undefined'){showToast('Open file in browser to export cards');return;}
+  showToast('📸 Saving card…');
+  html2canvas(el,{scale:3,useCORS:true,backgroundColor:null}).then(canvas=>{
+    const a=document.createElement('a');
+    a.download='velth-'+id+'.png';a.href=canvas.toDataURL('image/png');a.click();
+    showToast('✅ Card saved!');
+  });
+}
+
+// ─── TOAST ───────────────────────────────────────
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ─── INIT ─────────────────────────────────────────
+setGreeting();
+buildKP();buildCats();buildQChips();
+refreshDash();refreshShareCards();
+renderList('today-list',S.expenses);
+</script>
+</body>
+</html>
